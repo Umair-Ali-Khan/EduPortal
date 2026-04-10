@@ -1,0 +1,21 @@
+{% extends "students/base.html" %}
+{% block title %}Delete — EduPortal{% endblock %}
+
+{% block content %}
+<div class="header">
+  <div>
+    <a href="javascript:history.back()" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Back</a>
+    <h1 style="margin-top:6px">Confirm Delete</h1>
+  </div>
+</div>
+<div class="form-card">
+  <p style="margin-bottom:1.5rem;font-size:14px">
+    Are you sure you want to delete <strong>{% if student %}{{ student.name }}{% elif object %}{{ name }}{% endif %}</strong>? This cannot be undone.
+  </p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="javascript:history.back()" class="btn">Cancel</a>
+  </form>
+</div>
+{% endblock %}

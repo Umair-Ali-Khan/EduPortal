@@ -1,0 +1,94 @@
+{% extends "students/base.html" %}
+{% block title %}{{ course.name }} — EduPortal{% endblock %}
+{% block nav_courses %}active{% endblock %}
+
+{% block content %}
+{% with dept_slug=course.department.name|cut:" " %}
+<div class="header">
+  <div>
+    <a href="{% url 'course_list' %}" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Courses</a>
+    <h1 style="margin-top:6px">{{ course.name }}</h1>
+    <p>{{ course.code }} &middot; {{ course.department }} &middot; Semester {{ course.semester }}</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'course_edit' course.pk %}" class="btn">Edit</a>
+    <a href="{% url 'course_delete' course.pk %}" class="btn btn-danger">Delete</a>
+  </div>
+</div>
+
+<div class="detail-layout">
+  <div>
+    <div class="card card-body">
+      <div style="font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:1rem">Course Info</div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="key">Code</div><div class="val">{{ course.code }}</div></div>
+        <div class="detail-item"><div class="key">Credits</div><div class="val">{{ course.credits }}</div></div>
+        <div class="detail-item"><div class="key">Semester</div><div class="val">{{ course.semester }}</div></div>
+        <div class="detail-item"><div class="key">Department</div><div class="val">{{ course.department }}</div></div>
+      </div>
+      <div style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border)">
+        <div style="font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:.75rem">Performance</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="detail-item"><div class="key">Students</div><div class="val">{{ results.count }}</div></div>
+          <div class="detail-item"><div class="key">Avg Score</div><div class="val">{{ avg }}%</div></div>
+          <div class="detail-item"><div class="key">Passing</div><div class="val" style="color:var(--pass-fg)">{{ passing }}</div></div>
+          <div class="detail-item"><div class="key">Failing</div><div class="val" style="color:var(--fail-fg)">{{ failing }}</div></div>
+        </div>
+        {% if results %}
+        <div style="margin-top:1rem">
+          <div class="score-bar" style="height:8px"><div class="score-fill {% if avg >= 70 %}pass{% elif avg >= 50 %}warn{% else %}fail{% endif %}" style="width:{{ avg }}%"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Class average: {{ avg }}% · Grade {{ avg_grade }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border)">
+      <div style="font-size:15px;font-weight:600">Enrolled Students</div>
+    </div>
+    {% if results %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>ID</th>
+            <th>Score</th>
+            <th>Grade</th>
+            <th>Year</th>
+            <th>Academic Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results %}
+          <tr class="clickable" onclick="window.location='{% url 'student_detail' r.student.pk %}'">
+            <td>
+              <div class="name-cell">
+                <div class="avatar" style="background:#eeedfe;color:#3c3489;font-size:11px">{{ r.student.name|slice:":2"|upper }}</div>
+                <span>{{ r.student.name }}</span>
+              </div>
+            </td>
+            <td style="font-size:12px;color:var(--muted)">{{ r.student.student_id }}</td>
+            <td>
+              <div class="score-bar-wrap">
+                <div class="score-bar"><div class="score-fill {{ r.grade_class }}" style="width:{{ r.score }}%"></div></div>
+                <span class="score-num">{{ r.score }}%</span>
+              </div>
+            </td>
+            <td><span class="grade-pill {{ r.grade_class }}">{{ r.grade }}</span></td>
+            <td style="color:var(--muted)">Yr {{ r.student.year }}</td>
+            <td style="font-size:12px;color:var(--muted)">{{ r.academic_year }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="padding:3rem;text-align:center;color:var(--muted)">No students enrolled in this course yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

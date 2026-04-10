@@ -1,0 +1,27 @@
+{% extends "students/base.html" %}
+{% block title %}{{ title }} — EduPortal{% endblock %}
+
+{% block content %}
+<div class="header">
+  <div>
+    <a href="javascript:history.back()" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Back</a>
+    <h1 style="margin-top:6px">{{ title }}</h1>
+  </div>
+</div>
+<div class="form-card">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a href="javascript:history.back()" class="btn">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "students/base.html" %}
+{% block title %}Students — EduPortal{% endblock %}
+{% block nav_students %}active{% endblock %}
+
+{% block content %}
+<div class="header">
+  <div>
+    <h1>Student Records</h1>
+    <p>Academic year 2024–25 &middot; {{ total }} students enrolled</p>
+  </div>
+  <a href="{% url 'student_add' %}" class="btn btn-primary">+ Add Student</a>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Total Students</div>
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-sub">5 departments</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Class Average</div>
+    <div class="stat-value">{{ avg_score }}%</div>
+    <div class="stat-sub" style="color:var(--pass-fg)">Grade {{ avg_grade }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Passing</div>
+    <div class="stat-value">{{ passing }}</div>
+    <div class="stat-sub" style="color:var(--pass-fg)">avg score &ge; 70</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">At Risk / Failing</div>
+    <div class="stat-value">{{ failing }}</div>
+    <div class="stat-sub" style="color:var(--fail-fg)">need intervention</div>
+  </div>
+</div>
+
+<form method="get" class="controls">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search name, ID or email…">
+  <select name="dept" onchange="this.form.submit()">
+    <option value="">All Departments</option>
+    {% for d in departments %}<option value="{{ d.id }}" {% if dept_id == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+  </select>
+  <select name="grade" onchange="this.form.submit()">
+    <option value="">All Grades</option>
+    {% for g in "ABCDF" %}<option value="{{ g }}" {% if grade_filter == g %}selected{% endif %}>Grade {{ g }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn">Search</button>
+  <a href="{% url 'dashboard' %}" class="btn">Clear</a>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% with opp=direction|yesno:"asc,desc" %}
+          <th><a href="?q={{ q }}&dept={{ dept_id }}&grade={{ grade_filter }}&sort=name&dir={% if sort == 'name' %}{{ opp }}{% else %}asc{% endif %}">Student {% if sort == 'name' %}{% if direction == 'asc' %}↑{% else %}↓{% endif %}{% endif %}</a></th>
+          <th>ID</th>
+          <th><a href="?q={{ q }}&dept={{ dept_id }}&grade={{ grade_filter }}&sort=dept&dir={% if sort == 'dept' %}{{ opp }}{% else %}asc{% endif %}">Department {% if sort == 'dept' %}{% if direction == 'asc' %}↑{% else %}↓{% endif %}{% endif %}</a></th>
+          <th><a href="?q={{ q }}&dept={{ dept_id }}&grade={{ grade_filter }}&sort=score&dir={% if sort == 'score' %}{{ opp }}{% else %}desc{% endif %}">Avg Score {% if sort == 'score' %}{% if direction == 'asc' %}↑{% else %}↓{% endif %}{% endif %}</a></th>
+          <th>Grade</th>
+          <th>Status</th>
+          <th>Courses</th>
+          <th><a href="?q={{ q }}&dept={{ dept_id }}&grade={{ grade_filter }}&sort=year&dir={% if sort == 'year' %}{{ opp }}{% else %}asc{% endif %}">Year {% if sort == 'year' %}{% if direction == 'asc' %}↑{% else %}↓{% endif %}{% endif %}</a></th>
+          <th>Actions</th>
+          {% endwith %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in page_obj %}
+        {% with dept_slug=student.department.name|cut:" " score=student.average_score %}
+        <tr class="clickable" onclick="window.location='{% url 'student_detail' student.pk %}'">
+          <td>
+            <div class="name-cell">
+              <div class="avatar dept-{{ dept_slug }}">{{ student.name|slice:":1" }}{{ student.name|wordcount|yesno:",," }}</div>
+              <div class="name-info">
+                <div>{{ student.name }}</div>
+                <div class="sub">{{ student.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="color:var(--muted);font-size:12px">{{ student.student_id }}</td>
+          <td><span class="dept-badge dept-{{ dept_slug }}">{{ student.department }}</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar"><div class="score-fill {{ student.status_class }}" style="width:{{ score }}%"></div></div>
+              <span class="score-num">{{ score }}%</span>
+            </div>
+          </td>
+          <td style="font-weight:600">{{ student.grade }}</td>
+          <td><span class="badge {{ student.status_class }}">{{ student.status }}</span></td>
+          <td style="color:var(--muted);font-size:12px">{{ student.results.count }} enrolled</td>
+          <td style="color:var(--muted)">Yr {{ student.year }}</td>
+          <td onclick="event.stopPropagation()" style="white-space:nowrap">
+            <a href="{% url 'student_edit' student.pk %}" class="btn btn-sm">Edit</a>
+            <a href="{% url 'student_delete' student.pk %}" class="btn btn-sm btn-danger" style="margin-left:4px">Del</a>
+          </td>
+        </tr>
+        {% endwith %}
+        {% empty %}
+        <tr><td colspan="9" style="text-align:center;padding:3rem;color:var(--muted)">No students match your filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    <span>{{ filtered_count }} student{{ filtered_count|pluralize }} &middot; page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="pg-links">
+      {% if page_obj.has_previous %}<a href="?q={{ q }}&dept={{ dept_id }}&grade={{ grade_filter }}&sort={{ sort }}&dir={{ direction }}&page={{ page_obj.previous_page_number }}">&larr;</a>{% else %}<span class="disabled">&larr;</span>{% endif %}
+      {% for num in page_obj.paginator.page_range %}{% if num == page_obj.number %}<span class="current">{{ num }}</span>{% else %}<a href="?q={{ q }}&dept={{ dept_id }}&grade={{ grade_filter }}&sort={{ sort }}&dir={{ direction }}&page={{ num }}">{{ num }}</a>{% endif %}{% endfor %}
+      {% if page_obj.has_next %}<a href="?q={{ q }}&dept={{ dept_id }}&grade={{ grade_filter }}&sort={{ sort }}&dir={{ direction }}&page={{ page_obj.next_page_number }}">&rarr;</a>{% else %}<span class="disabled">&rarr;</span>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "students/base.html" %}
+{% block title %}{{ student.name }} — EduPortal{% endblock %}
+{% block nav_students %}active{% endblock %}
+
+{% block content %}
+{% with dept_slug=student.department.name|cut:" " %}
+<div class="header">
+  <div>
+    <a href="{% url 'dashboard' %}" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Students</a>
+    <h1 style="margin-top:6px">{{ student.name }}</h1>
+    <p>{{ student.student_id }} &middot; {{ student.department }}</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'student_result_pdf' student.pk %}" class="btn btn-pdf">&#8681; Download PDF</a>
+    <a href="{% url 'result_add' student.pk %}" class="btn btn-primary">+ Add Result</a>
+    <a href="{% url 'student_edit' student.pk %}" class="btn">Edit</a>
+    <a href="{% url 'student_delete' student.pk %}" class="btn btn-danger">Delete</a>
+  </div>
+</div>
+
+<div class="detail-layout">
+  <div>
+    <div class="card card-body" style="margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:1.5rem">
+        <div class="avatar avatar-lg dept-{{ dept_slug }}">
+          {{ student.name|slice:":1" }}{% with parts=student.name.split %}{% if parts|length > 1 %}{{ parts.1|slice:":1"|upper }}{% endif %}{% endwith %}
+        </div>
+        <div>
+          <div style="font-size:16px;font-weight:600">{{ student.name }}</div>
+          <div style="font-size:12px;color:var(--muted)">{{ student.email }}</div>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="key">Student ID</div><div class="val">{{ student.student_id }}</div></div>
+        <div class="detail-item"><div class="key">Year</div><div class="val">Year {{ student.year }}</div></div>
+        <div class="detail-item"><div class="key">Department</div><div class="val">{{ student.department }}</div></div>
+        <div class="detail-item"><div class="key">Enrolled</div><div class="val">{{ student.enrolled }}</div></div>
+      </div>
+    </div>
+
+    <div class="card card-body">
+      <div style="font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:1rem">Academic Summary</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem">
+        <div class="detail-item"><div class="key">Avg Score</div><div class="val" style="font-size:20px">{{ student.average_score }}%</div></div>
+        <div class="detail-item"><div class="key">Grade</div><div class="val" style="font-size:20px">{{ student.grade }}</div></div>
+        <div class="detail-item"><div class="key">Courses</div><div class="val">{{ results.count }}</div></div>
+        <div class="detail-item"><div class="key">Credits</div><div class="val">{{ total_credits }}</div></div>
+        <div class="detail-item"><div class="key">Passed</div><div class="val" style="color:var(--pass-fg)">{{ passed }}</div></div>
+        <div class="detail-item"><div class="key">Failed</div><div class="val" style="color:var(--fail-fg)">{{ failed }}</div></div>
+      </div>
+      <div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px">Overall Score</div>
+        <div class="score-bar" style="height:10px">
+          <div class="score-fill {{ student.status_class }}" style="width:{{ student.average_score }}%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--muted)">
+          <span>{{ student.average_score }}%</span>
+          <span class="badge {{ student.status_class }}">{{ student.status }}</span>
+        </div>
+      </div>
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <a href="{% url 'student_result_pdf' student.pk %}" class="btn btn-pdf" style="width:100%;justify-content:center">
+          &#8681; Download Full Transcript (PDF)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:15px;font-weight:600">Course Results</div>
+        <div style="display:flex;gap:8px">
+          <a href="{% url 'student_result_pdf' student.pk %}" class="btn btn-sm btn-pdf">&#8681; PDF</a>
+          <a href="{% url 'result_add' student.pk %}" class="btn btn-sm btn-primary">+ Add</a>
+        </div>
+      </div>
+      {% if results %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Course</th><th>Code</th><th>Credits</th><th>Semester</th>
+              <th>Score</th><th>Grade</th><th>Year</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in results %}
+            <tr>
+              <td>
+                <div style="font-weight:500">{{ r.course.name }}</div>
+                {% if r.remarks %}<div style="font-size:11px;color:var(--muted)">{{ r.remarks }}</div>{% endif %}
+              </td>
+              <td style="font-size:12px;color:var(--muted)">{{ r.course.code }}</td>
+              <td style="color:var(--muted)">{{ r.course.credits }} cr</td>
+              <td style="color:var(--muted)">Sem {{ r.course.semester }}</td>
+              <td>
+                <div class="score-bar-wrap">
+                  <div class="score-bar"><div class="score-fill {{ r.grade_class }}" style="width:{{ r.score }}%"></div></div>
+                  <span class="score-num">{{ r.score }}%</span>
+                </div>
+              </td>
+              <td><span class="grade-pill {{ r.grade_class }}">{{ r.grade }}</span></td>
+              <td style="color:var(--muted);font-size:12px">{{ r.academic_year }}</td>
+              <td style="white-space:nowrap">
+                <a href="{% url 'result_edit' r.pk %}" class="btn btn-sm">Edit</a>
+                <a href="{% url 'result_delete' r.pk %}" class="btn btn-sm btn-danger" style="margin-left:4px">Del</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="padding:3rem;text-align:center;color:var(--muted)">
+        No results yet. <a href="{% url 'result_add' student.pk %}" style="color:var(--text)">Add first result →</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}
