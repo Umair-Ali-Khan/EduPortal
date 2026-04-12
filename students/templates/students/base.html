@@ -12,6 +12,8 @@
   <a href="{% url 'dashboard' %}" class="nav-brand">🎓 EduPortal</a>
   <a href="{% url 'dashboard' %}" class="nav-link {% block nav_students %}{% endblock %}">Students</a>
   <a href="{% url 'course_list' %}" class="nav-link {% block nav_courses %}{% endblock %}">Courses</a>
+  <a href="{% url 'department' %}" class="nav-link {% block nav_department %}{% endblock %}">Department</a>
+
 
   <div class="nav-user">
     <span class="nav-username">{{ request.user.username }}</span>

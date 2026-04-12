@@ -25,5 +25,14 @@ urlpatterns = [
     
 
     #pdf
-    path("student_result_pdf/<int:pk>",pdf_views.student_result_pdf, name="student_result_pdf")    
+    path("student_result_pdf/<int:pk>",pdf_views.student_result_pdf, name="student_result_pdf"), 
+     
+    
+    
+    #department
+    path("department/",views.department_list,name="department"),
+    path("department/<int:pk>/", views.department_detail, name="department_detail"),
+    path("department/add/", views.department_add, name="department_add"),
+    path("department/<int:pk>/edit/", views.department_edit, name="department_edit"),
+    path("department/<int:pk>/delete/", views.department_delete, name="department_delete"), 
 ]

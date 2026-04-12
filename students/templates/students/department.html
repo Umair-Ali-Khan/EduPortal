@@ -1,0 +1,49 @@
+{% extends "students/base.html" %}
+{% block title %}Department — EduPortal{% endblock %}
+{% block nav_department %}active{% endblock %}
+
+{% block content %}
+<div class="header">
+  <div>
+    <h1>Departments</h1>
+    <p>{{ departments.count }} departments </p>
+  </div>
+  <a href="{% url 'department_add' %}" class="btn btn-primary">+ Add Department</a>
+</div>
+
+<form method="get" class="controls">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search department by name">
+  <button type="submit" class="btn">Search</button>
+  <a href="{% url 'course_list' %}" class="btn">Clear</a>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="dept">Department</th>
+       <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dep in departments %}
+        {% with dept_slug=dep.name|cut:" " %}
+        <tr class="clickable" onclick="window.location='{% url 'department_detail' dep.pk %}'">
+          
+          <td><span class="dept-badge dept-{{ dept_slug }} ">{{ dep.name }}</span></td>
+            {% endwith %}
+          </td>
+          <td class ="" onclick="event.stopPropagation()" style="white-space:nowrap">
+            <a href="{% url 'department_edit' dep.pk %}" class="btn btn-sm">Edit</a>
+            <a href="{% url 'department_delete' dep.pk %}" class="btn btn-sm btn-danger" style="margin-left:4px">Del</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;padding:3rem;color:var(--muted)">No department found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

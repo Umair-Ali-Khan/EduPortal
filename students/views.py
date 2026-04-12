@@ -4,7 +4,7 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .models import Student, Department, Course, Result
-from .forms import StudentForm, CourseForm, ResultForm
+from .forms import StudentForm, CourseForm, ResultForm,DepartmentForm
 
 
 def score_to_grade(s):
@@ -226,9 +226,68 @@ def result_edit(request, pk):
 @login_required
 def result_delete(request, pk):
     result = get_object_or_404(Result, pk=pk)
-    student_pk = result.student_id
     if request.method == "POST":
         result.delete()
         messages.success(request, "Result deleted.")
-        return redirect("student_detail", pk=student_pk)
+        return redirect("student_detail", pk=result)
     return render(request, "students/confirm_delete.html", {"object": result, "name": str(result)})
+
+
+
+@login_required
+def department_list(request):
+    department = Department.objects.all()
+    # dept_id = request.GET.get("dept", "")
+    # if dept_id:
+    #     dep = department.filter(department_id=dept_id)
+    q = request.GET.get("q", "")
+    if q:
+        department = department.filter(Q(name__icontains=q) | Q(id__icontains=q))
+    return render(request, "students/department.html", {
+        "departments": department,
+        "q": q,
+    })
+    
+    
+    
+@login_required
+def department_add(request):
+    form = DepartmentForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "department added.")
+        return redirect("department")
+    return render(request, "students/form.html", {"form": form, "title": "Add Department"})   
+
+
+@login_required
+def department_delete(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+    if request.method == "POST":
+        department.delete()
+        messages.success(request, "department deleted.")
+        return redirect("department")
+    return render(request, "students/confirm_delete.html", {"object": department, "name": str(department)})
+
+
+
+@login_required
+def department_edit(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+    form = DepartmentForm(request.POST or None, instance=department)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Department updated.")
+        return redirect("department")
+    return render(request, "students/form.html", {"form": form, "title": "Edit Department"})
+
+
+
+
+@login_required
+def department_detail(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+    context = {
+        "department": department
+    }
+    return render(request, "students/department_detail.html", context)

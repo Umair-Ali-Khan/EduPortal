@@ -1,5 +1,5 @@
 from django import forms
-from .models import Student, Course, Result
+from .models import Student, Course, Result,Department
 
 
 class StudentForm(forms.ModelForm):
@@ -25,3 +25,10 @@ class ResultForm(forms.ModelForm):
             "score": forms.NumberInput(attrs={"min": 0, "max": 100}),
             "remarks": forms.TextInput(),
         }
+
+
+
+class DepartmentForm(forms.ModelForm):
+    class Meta:
+        model = Department
+        fields = ["name"]

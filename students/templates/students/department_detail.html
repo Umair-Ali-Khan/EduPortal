@@ -1,0 +1,40 @@
+{% extends "students/base.html" %}
+{% block title %}{{ department.name }} — EduPortal{% endblock %}
+{% block nav_courses %}active{% endblock %}
+
+{% block content %}
+{% with dept_slug=department.name|cut:" " %}
+
+<div class="detail-layout">
+
+  <div class="card">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border)">
+      <div style="font-size:15px;font-weight:600">Department Details</div>
+    </div>
+    {% if department %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Department</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="clickable" onclick="window.location='{% url 'department_detail' department.pk %}'">
+            <td>
+              <div class="name-cell">
+                <div class="avatar" style="background:#eeedfe;color:#3c3489;font-size:11px">{{ department.name|slice:":2"|upper }}</div>
+                <span>{{ department.name }}</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="padding:3rem;text-align:center;color:var(--muted)">No Department.</div>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}
